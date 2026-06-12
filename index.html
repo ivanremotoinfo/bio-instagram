@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bio para Instagram | SuporteADV</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0d0d0d; color: #e0e0e0; padding: 24px 16px; }
+  .container { max-width: 760px; margin: 0 auto; }
+
+  .header { text-align: center; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid #222; }
+  h1 { font-size: 1.5rem; color: #008080; margin-bottom: 6px; }
+  .subtitle { font-size: 0.88rem; color: #888; line-height: 1.5; }
+  .brand { font-size: 0.78rem; margin-top: 8px; color: #555; }
+  .brand span.s { color: #8B00FF; font-weight: 700; }
+  .brand span.a { color: #008080; font-weight: 700; }
+
+  .card { background: #111; border-radius: 10px; border: 1px solid #222; border-left: 3px solid #8B00FF; padding: 20px 22px; margin-bottom: 14px; }
+  .card-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #008080; font-weight: 700; margin-bottom: 16px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+  .field.full { grid-column: 1 / -1; }
+  .field label { display: block; font-size: 0.78rem; color: #888; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 9px 11px; border: 1.5px solid #333; border-radius: 6px;
+    font-size: 0.92rem; color: #fff; background: #1a1a1a; transition: border-color 0.2s; resize: vertical;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: #008080; box-shadow: 0 0 0 2px rgba(0,128,128,0.2); }
+  .field select option { background: #1a1a1a; }
+
+  /* Emojis picker */
+  .emojis-grid { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .emoji-btn { background: #1a1a1a; border: 1px solid #333; border-radius: 6px; padding: 5px 8px; font-size: 1rem; cursor: pointer; transition: all 0.15s; }
+  .emoji-btn:hover { border-color: #008080; background: #0a1a1a; transform: scale(1.15); }
+
+  button.gerar { background: #008080; color: #fff; border: none; padding: 10px 26px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.07em; cursor: pointer; transition: background 0.18s; text-transform: uppercase; margin-right: 8px; }
+  button.gerar:hover { background: #006666; box-shadow: 0 0 10px rgba(0,128,128,0.4); }
+  button.roxo { background: #8B00FF; }
+  button.roxo:hover { background: #7000cc; box-shadow: 0 0 10px rgba(139,0,255,0.4); }
+
+  /* Preview Instagram */
+  .resultado { margin-top: 14px; display: none; }
+  .resultado.visible { display: block; }
+
+  .insta-preview {
+    background: #fff; border-radius: 12px; overflow: hidden; max-width: 380px; margin: 0 auto 14px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  .ip-header { background: #fafafa; padding: 16px; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 14px; }
+  .ip-avatar { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; }
+  .ip-info { flex: 1; }
+  .ip-username { font-size: 0.88rem; font-weight: 700; color: #1a1a1a; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+  .ip-nome { font-size: 0.88rem; font-weight: 700; color: #1a1a1a; margin-top: 4px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+  .ip-bio { padding: 12px 16px 16px; font-size: 0.85rem; color: #1a1a1a; line-height: 1.5; white-space: pre-line; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+  .ip-link { color: #00376b; font-weight: 600; }
+  .ip-chars { text-align: center; font-size: 0.75rem; padding: 6px; border-top: 1px solid #eee; }
+  .ip-chars span { font-weight: 700; }
+  .ip-chars span.ok { color: #008080; }
+  .ip-chars span.alerta { color: #ffaa00; }
+  .ip-chars span.erro { color: #ff4444; }
+
+  /* Variações */
+  .variacoes { display: flex; flex-direction: column; gap: 10px; }
+  .variacao-card { background: #111; border-radius: 8px; border: 1px solid #222; overflow: hidden; }
+  .vc-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #0a1a1a; }
+  .vc-titulo { font-size: 0.75rem; color: #008080; font-weight: 700; text-transform: uppercase; }
+  .vc-acoes { display: flex; gap: 6px; }
+  .btn-copiar-v { background: #1a1a1a; border: 1px solid #333; color: #888; padding: 5px 12px; border-radius: 5px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+  .btn-copiar-v:hover { border-color: #008080; color: #008080; }
+  .vc-texto { padding: 12px 14px; font-size: 0.88rem; color: #ccc; line-height: 1.7; white-space: pre-line; }
+  .vc-chars { padding: 6px 14px 10px; font-size: 0.72rem; color: #555; }
+
+  .aviso { font-size: 0.72rem; color: #444; margin-top: 14px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Bio para Instagram</h1>
+    <p class="subtitle">Gere bios profissionais para Instagram jurídico com até 150 caracteres, em 3 estilos diferentes.</p>
+    <p class="brand"><span class="s">suporte</span><span class="a">ADV</span>.br — Ferramentas para Advogados</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Dados do Perfil</div>
+    <div class="form-grid">
+      <div class="field"><label>Nome / Nome do escritório</label>
+        <input type="text" id="nome" placeholder="Ex: Dr. João Silva">
+      </div>
+      <div class="field"><label>OAB nº</label>
+        <input type="text" id="oab" placeholder="Ex: OAB/BA 12345">
+      </div>
+      <div class="field"><label>Área(s) de atuação principal</label>
+        <input type="text" id="area" placeholder="Ex: Trabalhista · Previdenciário">
+      </div>
+      <div class="field"><label>Cidade / Estado</label>
+        <input type="text" id="cidade" placeholder="Ex: Salvador/BA · Brasil">
+      </div>
+      <div class="field"><label>Diferencial / proposta de valor</label>
+        <input type="text" id="diferencial" placeholder="Ex: Atendimento 100% digital">
+      </div>
+      <div class="field"><label>CTA (chamada para ação)</label>
+        <select id="cta">
+          <option value="whatsapp">👇 Fale pelo WhatsApp</option>
+          <option value="link">👇 Agende sua consulta no link</option>
+          <option value="dm">📩 Me envie uma mensagem</option>
+          <option value="consulta">⬇️ 1ª consulta gratuita — link abaixo</option>
+          <option value="custom">Personalizado</option>
+        </select>
+      </div>
+      <div class="field" id="wrap-cta-custom" style="display:none">
+        <label>CTA personalizado</label>
+        <input type="text" id="cta-custom" placeholder="Ex: ↓ Clique e agende agora">
+      </div>
+      <div class="field"><label>Link da bio (opcional)</label>
+        <input type="text" id="link" placeholder="Ex: wa.me/5571999999999">
+      </div>
+      <div class="field"><label>Username do Instagram</label>
+        <input type="text" id="username" placeholder="Ex: @drjoaosilva.adv">
+      </div>
+    </div>
+
+    <div class="card-label">Emojis sugeridos para advogados</div>
+    <div class="emojis-grid" id="emojis-grid"></div>
+    <div style="font-size:0.72rem;color:#444;margin-top:6px">Clique para copiar o emoji</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Estilo da Bio</div>
+    <div class="form-grid">
+      <div class="field full">
+        <label>Tom / Estilo preferido</label>
+        <select id="estilo">
+          <option value="profissional">Profissional e direto</option>
+          <option value="humanizado">Humanizado e acessível</option>
+          <option value="autoridade">Autoridade e resultados</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="gerar" onclick="gerar()">GERAR BIOS</button>
+    </div>
+  </div>
+
+  <div class="resultado" id="resultado">
+    <div style="text-align:center;font-size:0.75rem;color:#555;text-transform:uppercase;margin-bottom:12px">Preview do perfil</div>
+    <div class="insta-preview" id="insta-preview"></div>
+
+    <div style="font-size:0.75rem;color:#008080;font-weight:700;text-transform:uppercase;margin-bottom:10px">3 Variações geradas</div>
+    <div class="variacoes" id="variacoes"></div>
+
+    <p class="aviso">💡 Dica: O Instagram permite até 150 caracteres na bio. Use emojis para destacar informações e economizar caracteres. Coloque o link do WhatsApp ou Linktree no campo "Link da bio" do perfil.</p>
+  </div>
+
+</div>
+
+<script>
+const emojisAdv = ['⚖️','👨‍💼','👩‍💼','📋','🏛️','🔏','✍️','📑','💼','🤝','📞','📲','🌐','📍','✅','🎯','💡','🔒','📌','🇧🇷','⭐','🏆','💰','🕐','📱'];
+
+// Renderiza emojis
+const eg = document.getElementById('emojis-grid');
+emojisAdv.forEach(e => {
+  const btn = document.createElement('div');
+  btn.className = 'emoji-btn';
+  btn.textContent = e;
+  btn.title = 'Copiar';
+  btn.onclick = () => {
+    navigator.clipboard.writeText(e);
+    btn.style.borderColor = '#00ff00';
+    setTimeout(() => btn.style.borderColor = '#333', 1000);
+  };
+  eg.appendChild(btn);
+});
+
+document.getElementById('cta').addEventListener('change', function() {
+  document.getElementById('wrap-cta-custom').style.display = this.value === 'custom' ? '' : 'none';
+});
+
+function v(id) { return (document.getElementById(id)?.value || '').trim(); }
+
+function contarChars(txt) { return [...txt].length; }
+
+function classeChars(n) {
+  if (n <= 130) return 'ok';
+  if (n <= 150) return 'alerta';
+  return 'erro';
+}
+
+function getCTA() {
+  const sel = document.getElementById('cta').value;
+  if (sel === 'custom') return v('cta-custom');
+  const map = {
+    whatsapp: '👇 Fale pelo WhatsApp',
+    link: '👇 Agende sua consulta no link',
+    dm: '📩 Me envie uma mensagem',
+    consulta: '⬇️ 1ª consulta gratuita — link abaixo',
+  };
+  return map[sel] || '';
+}
+
+function gerarBios(nome, oab, area, cidade, dif, cta, estilo) {
+  const bios = [];
+
+  if (estilo === 'profissional') {
+    bios.push(`⚖️ ${nome}\n${oab}\n📋 ${area}\n📍 ${cidade}\n${dif ? `✅ ${dif}\n` : ''}${cta}`);
+    bios.push(`${nome} | ${oab}\n⚖️ ${area}\n📍 ${cidade}${dif ? `\n💡 ${dif}` : ''}\n${cta}`);
+    bios.push(`👨‍💼 ${nome}\n🏛️ ${oab} | ${area}\n📍 ${cidade}${dif ? `\n✅ ${dif}` : ''}\n${cta}`);
+  } else if (estilo === 'humanizado') {
+    bios.push(`Olá! Sou ${nome} ⚖️\nAdvogado(a) | ${oab}\n🎯 ${area}\n📍 ${cidade}${dif ? `\n💡 ${dif}` : ''}\n${cta}`);
+    bios.push(`${nome} 👋\nAqui você encontra ${area.toLowerCase()} com atendimento humano e eficiente ⚖️\n${oab} · ${cidade}${dif ? `\n✅ ${dif}` : ''}\n${cta}`);
+    bios.push(`⚖️ ${nome}\nSeu direito explicado de forma simples\n${oab} | ${area}\n📍 ${cidade}\n${cta}`);
+  } else { // autoridade
+    bios.push(`⚖️ ${nome} | ${oab}\n🏆 Especialista em ${area}\n✅ ${dif || 'Resultados comprovados'}\n📍 ${cidade}\n${cta}`);
+    bios.push(`${nome}\n⚖️ ${oab}\n🎯 ${area} — Resultados que transformam\n${dif ? `✅ ${dif}\n` : ''}📍 ${cidade}\n${cta}`);
+    bios.push(`🏛️ ${nome}\n${oab} | Referência em ${area}\n📍 ${cidade}${dif ? `\n💡 ${dif}` : ''}\n${cta}`);
+  }
+  return bios;
+}
+
+function gerar() {
+  const nome = v('nome') || 'Seu Nome';
+  const oab = v('oab') || 'OAB/XX 00000';
+  const area = v('area') || 'Direito Civil · Trabalhista';
+  const cidade = v('cidade') || 'Brasil';
+  const dif = v('diferencial');
+  const cta = getCTA();
+  const link = v('link');
+  const username = v('username') || '@seuusuario';
+  const estilo = document.getElementById('estilo').value;
+
+  const bios = gerarBios(nome, oab, area, cidade, dif, cta, estilo);
+
+  // Preview do primeiro
+  const bio1 = bios[0];
+  const chars1 = contarChars(bio1);
+  const cls1 = classeChars(chars1);
+  document.getElementById('insta-preview').innerHTML = `
+    <div class="ip-header">
+      <div class="ip-avatar">⚖️</div>
+      <div class="ip-info">
+        <div class="ip-username">${username}</div>
+        <div class="ip-nome">${nome}</div>
+      </div>
+    </div>
+    <div class="ip-bio">${bio1}${link ? `\n<span class="ip-link">🔗 ${link}</span>` : ''}</div>
+    <div class="ip-chars"><span class="${cls1}">${chars1}</span>/150 caracteres</div>`;
+
+  // Variações
+  const varDiv = document.getElementById('variacoes');
+  varDiv.innerHTML = '';
+  const titulos = ['Versão 1 — Padrão', 'Versão 2 — Alternativa', 'Versão 3 — Compacta'];
+  bios.forEach((bio, i) => {
+    const chars = contarChars(bio);
+    const cls = classeChars(chars);
+    const card = document.createElement('div');
+    card.className = 'variacao-card';
+    card.innerHTML = `
+      <div class="vc-header">
+        <div class="vc-titulo">${titulos[i]}</div>
+        <div class="vc-acoes">
+          <button class="btn-copiar-v" onclick="copiarBio(this, ${i})">📋 Copiar</button>
+        </div>
+      </div>
+      <div class="vc-texto" id="bio-txt-${i}">${bio}</div>
+      <div class="vc-chars"><span class="${cls}">${chars}</span>/150 caracteres${chars > 150 ? ' ⚠️ Acima do limite — reduza o texto' : ''}</div>`;
+    varDiv.appendChild(card);
+  });
+
+  document.getElementById('resultado').classList.add('visible');
+  document.getElementById('resultado').scrollIntoView({ behavior: 'smooth' });
+}
+
+function copiarBio(btn, idx) {
+  const txt = document.getElementById(`bio-txt-${idx}`).textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    btn.textContent = '✅ Copiado!';
+    setTimeout(() => btn.textContent = '📋 Copiar', 2000);
+  });
+}
+</script>
+</body>
+</html>
